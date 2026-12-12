@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Unified Emergency Response Support System">
+  <title>Unified Emergency Response Support System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="application" class="application">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+      <a class="brand" href="#" data-page="dashboard">
+        <span class="brand-mark">112</span>
+        <span><strong>Unified Emergency Response Support System</strong><small>Emergency Response Management Portal</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="header-account"><span class="account-dot"></span><strong id="headerUser">System Administrator</strong></span>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-heading">MAIN MENU</div>
+        <nav aria-label="Main navigation">
+          <button class="nav-link active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+          <button class="nav-link" data-page="receiver"><span class="nav-icon">☎</span> Call Receiver</button>
+          <button class="nav-link" data-page="dispatcher"><span class="nav-icon">➤</span> Dispatcher</button>
+          <button class="nav-link" data-page="units"><span class="nav-icon">▣</span> Available Units</button>
+          <button class="nav-link" data-page="incidents"><span class="nav-icon">▤</span> Incident History</button>
+          <button class="nav-link" data-page="logs"><span class="nav-icon">≡</span> Activity Logs</button>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-heading">PREFERENCES</div>
+        <nav>
+          <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span> Settings</button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="note-dot"></span>
+          <div><strong id="connectionStatus">Connecting…</strong><small id="connectionDetail">Opening saved workspace</small></div>
+        </div>
+        <div class="sidebar-footer">Unified Emergency Response Support System<br>Response Operations</div>
+      </aside>
+
+      <main class="main-content">
+        <div class="page-heading">
+          <div><div class="eyebrow">EMERGENCY RESPONSE MANAGEMENT</div><h1 id="pageTitle">Dashboard</h1><p id="pageSubtitle">Overview of calls, incidents and response resources.</p></div>
+          <div class="date-display" id="currentDate"></div>
+        </div>
+
+        <section class="page active" id="page-dashboard">
+          <div class="alert-banner" id="connectionBanner" role="status">Opening saved workspace…</div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-label">TOTAL INCIDENTS</div><div class="stat-value" id="statTotal">0</div><div class="stat-foot">Recorded in this workspace</div></article>
+            <article class="stat-card"><div class="stat-label">ACTIVE INCIDENTS</div><div class="stat-value red" id="statActive">0</div><div class="stat-foot">Awaiting closure</div></article>
+            <article class="stat-card"><div class="stat-label">AVAILABLE UNITS</div><div class="stat-value green" id="statAvailable">0</div><div class="stat-foot">Across all services</div></article>
+            <article class="stat-card"><div class="stat-label">CALLS RECEIVED TODAY</div><div class="stat-value" id="statCalls">0</div><div class="stat-foot">Calls saved today</div></article>
+          </div>
+          <div class="content-grid">
+            <article class="panel"><div class="panel-header"><div><h2>Recent Incidents</h2><p>Latest emergency reports received by the system</p></div><button class="text-button" data-go="incidents">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Incident ID</th><th>Category</th><th>Location</th><th>Priority</th><th>Status</th></tr></thead><tbody id="recentIncidentRows"></tbody></table></div></article>
+            <article class="panel quick-panel"><div class="panel-header"><div><h2>Quick Actions</h2><p>Common tasks</p></div></div>
+              <button class="quick-action" data-go="receiver"><span class="quick-icon">☎</span><span><strong>Register incoming call</strong><small>Record caller and incident details</small></span><span>›</span></button>
+              <button class="quick-action" data-go="dispatcher"><span class="quick-icon">➤</span><span><strong>Dispatch a response unit</strong><small>Assign available resources</small></span><span>›</span></button>
+              <button class="quick-action" data-go="units"><span class="quick-icon">▣</span><span><strong>Check unit availability</strong><small>View police, ambulance and fire units</small></span><span>›</span></button>
+            </article>
+          </div>
+<article class="panel tracking-panel" id="fleetTracking"><div class="panel-header"><div><h2>Response fleet · road network</h2><p>Animated graph tracking · simulated movement · 120-second journey · 30 seconds on scene</p></div><span class="status-chip status-blue">FLEET TRACKING</span></div>
+<div class="graph-canvas-wrap"><svg id="fleetGraph" class="road-graph" viewBox="0 0 1000 600" role="img" aria-label="Fleet locations and moving dispatched vehicles on the road graph"></svg></div>
+<div id="activeTrips" class="trip-list" aria-live="polite"></div></article>        </section>
+
+        <section class="page" id="page-receiver">
+          <div class="section-intro"><div><h2>Incoming Call Registration</h2><p>Enter caller information and capture the incident details.</p></div><span class="status-chip status-blue">CALL RECEIVER DESK</span></div>
+          <div class="form-layout">
+            <form class="panel form-panel" id="callForm"><h3>Caller Information</h3><div class="form-grid">
+              <label>Caller name<input name="caller" required placeholder="Enter caller name"></label>
+              <label>Contact number<input name="phone" required inputmode="tel" pattern="[0-9+() -]{7,16}" placeholder="Enter contact number"></label>
+              <label>Incident type<select name="type" required><option value="">Select incident type</option><option>Medical Emergency</option><option>Fire</option><option>Road Accident</option><option>Police Assistance</option><option>Disaster</option><option>Rescue</option><option>Other</option></select></label>
+              <label>Priority<select name="priority" required><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></label>
+              <label class="full-width">Graph junction<select name="node" class="node-options" required></select></label><label class="full-width">Incident location<input name="location" required placeholder="Area, street or landmark"></label>
+              <label class="full-width">Incident description<textarea name="description" rows="4" required placeholder="Describe the emergency briefly"></textarea></label>
+            </div><div class="form-actions"><button type="reset" class="button button-secondary">Clear form</button><button type="submit" class="button button-primary">Save and forward to dispatch</button></div></form>
+            <aside class="panel guidance-panel"><h3>Call Receiver Guidelines</h3><ol><li>Confirm the caller's contact number.</li><li>Record the exact incident location and a nearby landmark.</li><li>Identify the type and priority of the incident.</li><li>Enter a short, factual description.</li><li>Forward the saved incident to the dispatcher.</li></ol><div class="guidance-warning"><strong>Important</strong><p>Select the nearest junction on the road graph. The dispatch assistant will suggest a suitable service and rank available units for your confirmation.</p></div></aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-dispatcher">
+          <div class="section-intro"><div><h2>Dispatch Control Centre</h2><p>Review pending incidents and assign a suitable response unit.</p></div><span class="status-chip status-red">DISPATCH DESK</span></div>
+          <div class="dispatch-layout"><article class="panel"><div class="panel-header"><div><h3>Pending Incidents</h3><p>Select an incident to prepare a dispatch assignment.</p></div></div><div id="pendingList" class="pending-list"></div></article>
+            <article class="panel dispatch-form-panel"><h3>Confirm Recommended Unit</h3><div id="recommendation" class="graph-result" aria-live="polite">Select a pending incident.</div><form id="dispatchForm"><label hidden>Selected incident<select name="incident" id="dispatchIncident" required></select></label><label hidden>Response service<select name="service" id="dispatchService" required><option value="">Select service</option><option>Ambulance</option><option>Fire</option><option>Police</option><option>Disaster Response</option><option>Rescue</option><option>Other</option></select></label><label hidden>Available unit<select name="unit" id="dispatchUnit" required><option value="">Select service first</option></select></label><input type="hidden" name="remarks" value="Automatic recommendation confirmed"><button class="button button-primary button-wide" type="submit">Confirm and track vehicle</button></form><p class="small-note">Assignments are saved in this browser. Vehicles follow graph edges for 120 seconds, then spend 30 seconds on scene before becoming available. Units already at the destination stay on scene.</p></article>
+          </div>
+        </section>
+
+        <section class="page" id="page-units">
+          <div class="section-intro"><div><h2>Response Unit Availability</h2><p>56 sample units are placed across all 14 graph junctions. Add extra units if needed.</p></div><span class="status-chip status-green">RESOURCE MONITOR</span></div>
+          <details class="extra-unit-form"><summary>Add extra units (optional)</summary><form id="unitForm" class="panel form-panel"><h3>Register response units</h3><div class="form-grid">
+<label>Unit ID / batch prefix<input name="id" required pattern="[A-Za-z0-9-]{1,24}" placeholder="Your unit identifier"></label>
+<label>Number of units<input name="count" type="number" min="1" max="100" value="1" required></label>
+<label>Service<select name="service" id="newUnitService" required></select></label>
+<label>Graph junction<select name="node" class="node-options" required></select></label>
+<label class="full-width">Assigned personnel<input name="personnel" required maxlength="100" placeholder="Enter crew details"></label>
+</div><p class="small-note">Register up to 100 units per batch. Each receives a unique numbered ID. The sample fleet is already available.</p>
+<div class="form-actions"><button type="submit" class="button button-primary">Save units</button></div></form></details><div class="filter-row"><label class="search-box">Search units<input id="unitSearch" placeholder="Search unit ID or location"></label><label>Service type<select id="unitFilter"><option value="All">All services</option><option>Ambulance</option><option>Fire</option><option>Police</option><option>Disaster Response</option><option>Rescue</option><option>Other</option></select></label></div>
+          <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Unit ID</th><th>Service</th><th>Current / departure junction</th><th>Assigned personnel</th><th>Status</th></tr></thead><tbody id="unitRows"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-incidents">
+          <div class="section-intro"><div><h2>Incident History</h2><p>All incident records currently stored in the workspace.</p></div><span class="status-chip status-blue">RECORDS</span></div>
+          <div class="filter-row"><label class="search-box">Search incidents<input id="incidentSearch" placeholder="Search ID, type or location"></label><label>Status<select id="incidentFilter"><option value="All">All statuses</option><option>Pending</option><option>Dispatched</option><option>Resolved</option></select></label></div>
+          <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Incident ID</th><th>Caller</th><th>Type</th><th>Location</th><th>Time</th><th>Priority</th><th>Status</th></tr></thead><tbody id="incidentRows"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-logs">
+          <div class="section-intro"><div><h2>System Activity Logs</h2><p>Chronological record of actions performed in this workspace.</p></div><span class="status-chip status-blue">AUDIT TRAIL</span></div>
+          
+          <div class="graph-panel panel">
+            <div class="panel-header graph-heading">
+              <div><h3>Road Network & Route Analysis</h3><p>Weighted junction graph based on the supplied reference diagram.</p></div>
+              <span class="status-chip status-green">GRAPH MODEL</span>
+            </div>
+            <div class="graph-controls">
+              <label>Start junction<select id="graphStart"></select></label>
+              <label>Destination<select id="graphEnd"></select></label>
+              <button class="button button-primary" id="findRouteButton" type="button">Find shortest route</button>
+              <button class="button button-secondary" id="resetRouteButton" type="button">Reset</button>
+            </div>
+            <div class="graph-legend">
+              <span><i class="legend-dot ambulance"></i>Ambulance / Medical</span>
+              <span><i class="legend-dot police"></i>Police</span>
+              <span><i class="legend-dot fire"></i>Fire</span>
+              <span><i class="legend-line"></i>Road / edge weight</span>
+              <span><i class="legend-line selected"></i>Selected shortest route</span>
+            </div>
+            <div class="graph-canvas-wrap">
+              <svg id="roadGraph" class="road-graph" viewBox="0 0 1000 560" role="img" aria-label="Weighted road network graph with fourteen junctions and road connections"></svg>
+            </div>
+            <div class="graph-result" id="graphResult" aria-live="polite">Select two junctions and calculate the shortest route. Edge weights are reproduced from the supplied graph screenshot.</div>
+            <p class="graph-note">Illustrative graph only. Edge weights are the values shown in the reference screenshot; they are not verified live road distances or travel times.</p>
+          </div>
+
+          <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Time</th><th>Account</th><th>Activity</th><th>Reference</th></tr></thead><tbody id="logRows"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="section-intro"><div><h2>Settings</h2><p>Manage your account details and workspace preferences.</p></div><span class="status-chip status-blue">PREFERENCES</span></div>
+          <div class="settings-grid">
+            <article class="panel settings-panel">
+              <div class="settings-heading"><span class="settings-icon">♙</span><div><h3>Account & Profile</h3><p>Update the name and email displayed in this workspace.</p></div></div>
+              <form id="profileForm" class="settings-form">
+                <label>Display name<input id="profileName" required></label>
+                <label>Email address<input id="profileEmail" type="email" placeholder="name@example.com"></label>
+                <label>Account role<input value="System Administrator" disabled></label>
+                <button class="button button-primary" type="submit">Save profile</button>
+              </form>
+            </article>
+            <article class="panel settings-panel">
+              <div class="settings-heading"><span class="settings-icon">◐</span><div><h3>Appearance</h3><p>Choose how the response workspace looks.</p></div></div>
+              <div class="preference-row"><div><strong>Interface theme</strong><small>Switch between light and dark appearance.</small></div><select id="themeSelect" aria-label="Interface theme"><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div>
+            </article>
+            <article class="panel settings-panel">
+              <div class="settings-heading"><span class="settings-icon">♧</span><div><h3>Notifications</h3><p>Choose which in-app notifications you want to see.</p></div></div>
+              <label class="toggle-row"><span><strong>New incident alerts</strong><small>Show a notice when a call is registered.</small></span><input type="checkbox" id="incidentAlerts" class="switch"></label>
+              <label class="toggle-row"><span><strong>Dispatch updates</strong><small>Show a notice when a unit is assigned.</small></span><input type="checkbox" id="dispatchAlerts" class="switch"></label>
+            </article>
+
+          </div>
+        </section>
+
+        <footer class="main-footer"><span>Unified Emergency Response Support System</span><span>Response Operations</span></footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="js/live-store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
